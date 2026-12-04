@@ -91,6 +91,35 @@ body::before {
   width: 200px;
 }
 
+/* --- Admin Bus Configuration --- */
+.bus-config {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  margin-top: 20px;
+  padding: 10px 20px;
+}
+
+.bus-config select,
+.bus-config button {
+  padding: 10px 20px;
+  border-radius: 5px;
+  border: none;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.bus-config .config-label,
+.bus-config .active-config {
+  font-size: 16px;
+}
+
+.bus-config .active-config strong {
+  color: #1b5e20;
+}
+
 table {
   margin: 20px auto;
   width: 80%;

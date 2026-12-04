@@ -10,6 +10,16 @@
     <h1>🚌 Bus Seat Booking System</h1>
   </div>
 
+  <div class="bus-config">
+    <span class="config-label">Admin &middot; Bus Configuration:</span>
+    <select id="bus-config-select" aria-label="Bus configuration">
+      <option value="61">61-Seater Bus</option>
+      <option value="66">66-Seater Bus</option>
+    </select>
+    <button onclick="applyBusConfig()">Apply</button>
+    <span class="active-config">Active: <strong id="active-config-label">61-Seater Bus (61 seats)</strong></span>
+  </div>
+
   <div class="bus-container">
     <div id="bus-seats" class="bus"></div>
   </div>

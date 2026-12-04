@@ -1,11 +1,39 @@
-const totalSeats = 61;
-const seatsPerRow = 5;
+// Bus configuration settings. The 61-seater remains the default.
+const CONFIG_KEY = 'busConfig';
+const SEAT_DATA_KEYS = {
+  61: 'seatData',      // Existing storage key, kept so current 61-seat bookings are preserved.
+  66: 'seatData_66'    // Separate storage so 61-seat and 66-seat bookings never conflict.
+};
+
+const BUS_CONFIGS = {
+  61: { totalSeats: 61, label: '61-Seater Bus' },
+  66: { totalSeats: 66, label: '66-Seater Bus' }
+};
+
+function getActiveConfig() {
+  const stored = parseInt(localStorage.getItem(CONFIG_KEY), 10);
+  return BUS_CONFIGS[stored] ? stored : 61;
+}
+
+function loadSeatData(config) {
+  try {
+    const parsed = JSON.parse(localStorage.getItem(SEAT_DATA_KEYS[config]) || '{}');
+    return parsed && typeof parsed === 'object' ? parsed : {};
+  } catch (e) {
+    return {};
+  }
+}
+
+let busConfig = getActiveConfig();
+let seatData = loadSeatData(busConfig);
+let selectedSeats = new Set();
+
 const bus = document.getElementById('bus-seats');
 const bookedCountEl = document.getElementById('booked-count');
 const recordBody = document.getElementById('record-body');
-
-let seatData = JSON.parse(localStorage.getItem('seatData')) || {};
-let selectedSeats = new Set();
+const configSelect = document.getElementById('bus-config-select');
+const activeConfigLabel = document.getElementById('active-config-label');
+const seatElements = new Map();
 
 function updateBookedCount() {
   bookedCountEl.innerText = Object.keys(seatData).length;
@@ -13,13 +41,14 @@ function updateBookedCount() {
 }
 
 function saveData() {
-  localStorage.setItem('seatData', JSON.stringify(seatData));
+  localStorage.setItem(SEAT_DATA_KEYS[busConfig], JSON.stringify(seatData));
 }
 
 function createSeat(num) {
   const seat = document.createElement('div');
   seat.classList.add('seat');
   seat.innerText = num;
+  seat.dataset.seat = String(num);
 
   const key = num.toString();
   if (seatData[key]) {
@@ -28,15 +57,11 @@ function createSeat(num) {
   }
 
   seat.addEventListener('click', () => {
-    if (seat.classList.contains('booked')) {
-      seat.classList.toggle('selected');
-      selectedSeats.has(num) ? selectedSeats.delete(num) : selectedSeats.add(num);
-    } else {
-      seat.classList.toggle('selected');
-      selectedSeats.has(num) ? selectedSeats.delete(num) : selectedSeats.add(num);
-    }
+    seat.classList.toggle('selected');
+    selectedSeats.has(num) ? selectedSeats.delete(num) : selectedSeats.add(num);
   });
 
+  seatElements.set(num, seat);
   return seat;
 }
 
@@ -46,7 +71,8 @@ function bookSelected() {
   if (!name || name.trim() === '') return;
 
   selectedSeats.forEach(num => {
-    const seat = [...document.querySelectorAll('.seat')].find(s => s.innerText == num);
+    const seat = seatElements.get(num);
+    if (!seat) return;
     seat.classList.add('booked');
     seat.classList.remove('selected');
     seatData[num] = name.trim();
@@ -113,33 +139,88 @@ function filterTable() {
   }
 }
 
-// Layout creation
-let seatNumber = 1;
-for (let row = 0; row < Math.ceil((totalSeats - 6) / 5); row++) {
-  const rowDiv = document.createElement('div');
-  rowDiv.classList.add('row');
+// Layout creation. The same configuration-driven layout is used for both buses:
+// rows of 5 seats (2 + aisle + 3) followed by a 6-seat back row.
+function buildLayout(config) {
+  const totalSeats = BUS_CONFIGS[config].totalSeats;
 
-  for (let i = 0; i < 2 && seatNumber <= totalSeats - 6; i++) {
-    rowDiv.appendChild(createSeat(seatNumber++));
+  bus.innerHTML = '';
+  seatElements.clear();
+  selectedSeats.clear();
+
+  let seatNumber = 1;
+  for (let row = 0; row < Math.ceil((totalSeats - 6) / 5); row++) {
+    const rowDiv = document.createElement('div');
+    rowDiv.classList.add('row');
+
+    for (let i = 0; i < 2 && seatNumber <= totalSeats - 6; i++) {
+      rowDiv.appendChild(createSeat(seatNumber++));
+    }
+
+    rowDiv.appendChild(document.createElement('div')).classList.add('aisle');
+
+    for (let i = 0; i < 3 && seatNumber <= totalSeats - 6; i++) {
+      rowDiv.appendChild(createSeat(seatNumber++));
+    }
+
+    bus.appendChild(rowDiv);
   }
 
-  rowDiv.appendChild(document.createElement('div')).classList.add('aisle');
+  // Last row of 6 seats
+  const lastRow = document.createElement('div');
+  lastRow.classList.add('row');
+  for (; seatNumber <= totalSeats; seatNumber++) {
+    lastRow.appendChild(createSeat(seatNumber));
+  }
+  bus.appendChild(lastRow);
+}
 
-  for (let i = 0; i < 3 && seatNumber <= totalSeats - 6; i++) {
-    rowDiv.appendChild(createSeat(seatNumber++));
+function updateConfigUI() {
+  if (activeConfigLabel) {
+    activeConfigLabel.textContent = `${BUS_CONFIGS[busConfig].label} (${BUS_CONFIGS[busConfig].totalSeats} seats)`;
+  }
+  if (configSelect) {
+    configSelect.value = String(busConfig);
+  }
+}
+
+function applyBusConfig() {
+  const newConfig = parseInt(configSelect.value, 10);
+  if (!BUS_CONFIGS[newConfig]) return;
+
+  if (newConfig === busConfig) {
+    updateConfigUI();
+    return;
   }
 
-  bus.appendChild(rowDiv);
+  // Each configuration keeps its own bookings, so switching never deletes data.
+  const nextData = loadSeatData(newConfig);
+  const currentBooked = Object.keys(seatData).length;
+  const nextBooked = Object.keys(nextData).length;
+
+  let message = `Switch to the ${BUS_CONFIGS[newConfig].label}?`;
+  if (currentBooked > 0) {
+    message += `\n\nYour current ${BUS_CONFIGS[busConfig].label} bookings (${currentBooked} seat${currentBooked === 1 ? '' : 's'}) will be kept and will reappear when you switch back.`;
+  }
+  if (nextBooked > 0) {
+    message += `\n\nThis configuration already has ${nextBooked} booked seat${nextBooked === 1 ? '' : 's'}.`;
+  }
+
+  if (!confirm(message)) {
+    configSelect.value = String(busConfig);
+    return;
+  }
+
+  busConfig = newConfig;
+  localStorage.setItem(CONFIG_KEY, String(newConfig));
+  seatData = nextData;
+  buildLayout(newConfig);
+  updateConfigUI();
+  updateBookedCount();
 }
 
-// Last row of 6 seats
-const lastRow = document.createElement('div');
-lastRow.classList.add('row');
-for (; seatNumber <= totalSeats; seatNumber++) {
-  lastRow.appendChild(createSeat(seatNumber));
-}
-bus.appendChild(lastRow);
-
+buildLayout(busConfig);
+updateConfigUI();
 updateBookedCount();
 
 function downloadCSV() {
@@ -164,4 +245,3 @@ function downloadCSV() {
   link.click();
   document.body.removeChild(link);
 }
-
