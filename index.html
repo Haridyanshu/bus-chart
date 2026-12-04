@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>🚌 Bus Seat Booking System</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="header">
+    <h1>🚌 Bus Seat Booking System</h1>
+  </div>
+
+  <div class="bus-container">
+    <div id="bus-seats" class="bus"></div>
+  </div>
+
+  <div class="controls">
+    <button onclick="bookSelected()">Book Selected</button>
+    <button onclick="unbookSelected()">Unbook Selected</button>
+    <button onclick="unbookAll()">Unbook All</button>
+    <button onclick="downloadCSV()" class="btn download">📥 Download Records</button>
+
+    <input type="text" id="search" placeholder="Search by name" oninput="filterTable()" />
+  </div>
+
+  <div class="info">
+    <p>Total Booked Seats: <span id="booked-count">0</span></p>
+  </div>
+
+  <table id="record-table">
+    <thead>
+      <tr><th>Passenger Name</th><th>Seats</th></tr>
+    </thead>
+    <tbody id="record-body"></tbody>
+  </table>
+
+  <script src="script.js"></script>
+  
+</body>
+</html>

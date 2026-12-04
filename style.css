@@ -1,0 +1,178 @@
+body {
+  margin: 0;
+  font-family: 'Segoe UI', sans-serif;
+  position: relative;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%;
+  height: 100%;
+  background: url('bus.jpg') no-repeat center center fixed;
+  background-size: cover;
+  opacity: 0.2; /* 👈 You can adjust this value */
+  z-index: -1;
+}
+
+
+
+.header {
+  text-align: center;
+  padding: 20px;
+  background-color: rgba(0, 0, 0, 0.7);
+}
+
+.bus-container {
+  display: flex;
+  justify-content: center;
+  padding: 20px;
+}
+
+.bus {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  background-color: rgba(255,255,255,0.1);
+  padding: 20px;
+  border-radius: 10px;
+}
+
+.row {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+}
+
+.aisle {
+  width: 30px;
+}
+
+.seat {
+  width: 40px;
+  height: 40px;
+  background-color: #4caf50;
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 5px;
+  cursor: pointer;
+  font-weight: bold;
+}
+
+.seat.booked {
+  background-color: #e91e63;
+}
+
+.seat.selected {
+  background-color: #ffc107;
+  color: black;
+}
+
+.controls {
+  text-align: center;
+  margin-top: 20px;
+}
+
+.controls button,
+.controls input {
+  margin: 10px;
+  padding: 10px 20px;
+  border-radius: 5px;
+  border: none;
+  font-size: 16px;
+}
+
+#search {
+  width: 200px;
+}
+
+table {
+  margin: 20px auto;
+  width: 80%;
+  border-collapse: collapse;
+  background: rgba(0,0,0,0.6);
+}
+
+table, th, td {
+  border: 1px solid white;
+  color: white;
+}
+
+th, td {
+  padding: 10px;
+  text-align: center;
+}
+
+.btn.download {
+  margin: 10px 5px;
+  padding: 8px 16px;
+  background-color: #0088cc;
+  color: white;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+.btn.download:hover {
+  background-color: #005f8a;
+}
+
+/* --- Login & Signup Page Styles --- */
+body {
+  font-family: Arial, sans-serif;
+  background: linear-gradient(to bottom right, #7ed6df, #e056fd);
+  margin: 0;
+  padding: 0;
+}
+
+.auth-container {
+  max-width: 400px;
+  margin: 100px auto;
+  background: #fff;
+  padding: 30px;
+  border-radius: 10px;
+  box-shadow: 0 0 20px rgba(0, 0, 0, 0.2);
+  text-align: center;
+}
+
+.auth-container h2 {
+  margin-bottom: 20px;
+  color: #2c3e50;
+}
+
+.auth-container input {
+  width: 100%;
+  padding: 12px;
+  margin: 10px 0;
+  border: 1px solid #ccc;
+  border-radius: 5px;
+}
+
+.auth-container button {
+  background-color: #27ae60;
+  color: white;
+  border: none;
+  padding: 12px;
+  border-radius: 5px;
+  cursor: pointer;
+  width: 100%;
+  font-size: 16px;
+}
+
+.auth-container button:hover {
+  background-color: #219150;
+}
+
+.auth-container a {
+  display: block;
+  margin-top: 15px;
+  color: #2980b9;
+  text-decoration: none;
+}
+
+
